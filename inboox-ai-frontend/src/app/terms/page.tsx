@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText, CheckCircle, AlertCircle, Scale, ArrowLeft } from "lucide-react";
+
+export const metadata: Metadata = { title: "Terms of Service" };
 
 export default function TermsPage() {
   return (
@@ -14,7 +17,7 @@ export default function TermsPage() {
         </Link>
 
         <header className="mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-ai-gradient">Terms of Service</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-ink">Terms of Service</h1>
           <p className="text-foreground/50 text-lg">Last updated: April 29, 2026</p>
         </header>
 
@@ -76,7 +79,7 @@ export default function TermsPage() {
               <span>4. Limitation of Liability</span>
             </h2>
             <p className="text-foreground/70 leading-relaxed">
-              Inboox AI is provided "as is". While we strive for 100% accuracy, AI-generated content may occasionally contain errors. We are not liable for any damages resulting from the use of our generated content.
+              Inboox AI is provided &ldquo;as is&rdquo;. While we strive for 100% accuracy, AI-generated content may occasionally contain errors. We are not liable for any damages resulting from the use of our generated content.
             </p>
           </section>
 

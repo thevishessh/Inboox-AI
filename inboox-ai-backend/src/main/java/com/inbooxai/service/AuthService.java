@@ -23,14 +23,31 @@ public class AuthService {
         this.authenticationManager = authenticationManager;
     }
 
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
     public AuthResponse register(AuthRequest request) {
         System.out.println("Attempting to register user: " + request.getEmail());
+        if (isBlank(request.getEmail()) || isBlank(request.getPassword())) {
+            throw new IllegalArgumentException("Email and password are required.");
+        }
+        request.setEmail(request.getEmail().trim());
+        if (request.getEmail().length() > 254 || !request.getEmail().matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            throw new IllegalArgumentException("Enter a valid email address.");
+        }
+        if (request.getPassword().length() < 8 || request.getPassword().length() > 128) {
+            throw new IllegalArgumentException("Password must be 8 to 128 characters.");
+        }
+        // the unique index on email is not created (auto-index-creation is off), so check here
+        if (repository.findFirstByEmail(request.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("An account with this email already exists.");
+        }
         User user = User.builder()
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role("USER")
                 .build();
         try {
             repository.save(user);

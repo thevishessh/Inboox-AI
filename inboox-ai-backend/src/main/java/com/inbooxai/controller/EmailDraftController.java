@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/emails")
@@ -20,6 +22,12 @@ public class EmailDraftController {
     @PostMapping("/generate")
     public ResponseEntity<String> generate(@RequestBody GenerationRequest request) {
         return ResponseEntity.ok(service.generateReply(request));
+    }
+
+    // Spring hides exception reasons by default; these are written for users, so pass them through
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handle(ResponseStatusException e) {
+        return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", String.valueOf(e.getReason())));
     }
 
     @GetMapping("/history")

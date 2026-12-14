@@ -14,4 +14,16 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// A missing or expired token comes back as 401/403; send the user to log in instead of leaving a broken screen
+api.interceptors.response.use(undefined, (error) => {
+  const status = error.response?.status;
+  const isAuthCall = error.config?.url?.startsWith("/auth/");
+  if ((status === 401 || status === 403) && !isAuthCall) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login";
+  }
+  return Promise.reject(error);
+});
+
 export default api;

@@ -6,5 +6,5 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.List;
 
 public interface EmailDraftRepository extends MongoRepository<EmailDraft, String> {
-    List<EmailDraft> findByUser(User user);
+    List<EmailDraft> findByUserOrderByCreatedAtDesc(User user);
 }

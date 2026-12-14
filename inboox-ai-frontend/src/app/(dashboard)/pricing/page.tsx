@@ -1,32 +1,33 @@
 "use client";
 
-import { Check, Zap } from "lucide-react";
+import Link from "next/link";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plans = [
   {
     name: "Free",
     price: "$0",
-    description: "Perfect for casual users.",
-    features: ["5 AI generations/month", "Standard support", "Basic tones"],
-    cta: "Start for Free",
-    popular: false,
+    description: "Your current plan.",
+    features: ["50 replies a month", "Four reply tones", "Saved reply history", "Email templates"],
+    cta: "Start drafting",
+    available: true,
   },
   {
     name: "Pro",
     price: "$19",
     description: "Best for busy professionals.",
     features: ["Unlimited AI generations", "Priority support", "All tones & custom tones", "History tracking"],
-    cta: "Get Started",
-    popular: true,
+    cta: "Coming soon",
+    available: false,
   },
   {
     name: "Enterprise",
     price: "Custom",
     description: "For large teams and organizations.",
     features: ["Custom AI training", "Dedicated account manager", "API access", "SSO & Security"],
-    cta: "Contact Sales",
-    popular: false,
+    cta: "Coming soon",
+    available: false,
   },
 ];
 
@@ -44,14 +45,9 @@ export default function PricingPage() {
             key={plan.name}
             className={cn(
               "bg-surface border p-8 rounded-3xl flex flex-col relative overflow-hidden",
-              plan.popular ? "border-primary shadow-2xl shadow-primary/10 ring-2 ring-primary/20" : "border-border"
+              plan.available ? "border-primary ring-2 ring-primary/20" : "border-border"
             )}
           >
-            {plan.popular && (
-              <div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-4 py-1 rounded-bl-xl uppercase tracking-wider">
-                Most Popular
-              </div>
-            )}
             
             <div className="mb-8">
               <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
@@ -73,15 +69,15 @@ export default function PricingPage() {
               ))}
             </ul>
 
-            <button className={cn(
-              "w-full py-4 rounded-xl font-bold transition-all flex items-center justify-center space-x-2",
-              plan.popular 
-                ? "bg-ai-gradient text-white shadow-lg shadow-primary/20 hover:opacity-90" 
-                : "bg-surface-light border border-border hover:bg-border"
-            )}>
-              {plan.popular && <Zap className="w-4 h-4 fill-current" />}
-              <span>{plan.cta}</span>
-            </button>
+            {plan.available ? (
+              <Link href="/dashboard" className="w-full py-4 rounded-xl font-bold transition-colors flex items-center justify-center bg-primary text-accent-ink hover:opacity-90">
+                {plan.cta}
+              </Link>
+            ) : (
+              <button type="button" disabled className={cn("w-full py-4 rounded-xl font-bold flex items-center justify-center bg-surface-light border border-border text-foreground/50 cursor-not-allowed")}>
+                {plan.cta}
+              </button>
+            )}
           </div>
         ))}
       </div>

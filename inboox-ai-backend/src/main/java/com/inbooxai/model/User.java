@@ -41,6 +41,8 @@ public class User implements UserDetails {
     private int totalCredits;
     private int usedCredits;
 
+    private String creditsPeriod; // yyyy-MM the usedCredits count belongs to
+
     public static class UserSettings {
         private boolean activity;
         private boolean weeklyUsage;
@@ -66,7 +68,6 @@ public class User implements UserDetails {
     }
 
     public User() {
-        this.role = "USER";
         this.currentPlan = "Free Starter";
         this.totalCredits = 50;
         this.usedCredits = 0;
@@ -146,8 +147,8 @@ public class User implements UserDetails {
     @Override
     @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        String authority = (role == null || role.isEmpty()) ? "USER" : role;
-        return List.of(new SimpleGrantedAuthority(authority));
+        // role is the user-editable job title ("Professional Role" in Settings), so it must never grant permissions
+        return List.of(new SimpleGrantedAuthority("USER"));
     }
 
 
@@ -185,6 +186,7 @@ public class User implements UserDetails {
     public void setLastName(String lastName) { this.lastName = lastName; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    @JsonIgnore
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
     public String getRole() { return role; }
@@ -211,5 +213,7 @@ public class User implements UserDetails {
     public void setTotalCredits(int totalCredits) { this.totalCredits = totalCredits; }
     public int getUsedCredits() { return usedCredits; }
     public void setUsedCredits(int usedCredits) { this.usedCredits = usedCredits; }
+    public String getCreditsPeriod() { return creditsPeriod; }
+    public void setCreditsPeriod(String creditsPeriod) { this.creditsPeriod = creditsPeriod; }
 
 }

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, Lock, Eye, Globe, ArrowLeft } from "lucide-react";
+
+export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPage() {
   return (
@@ -14,7 +17,7 @@ export default function PrivacyPage() {
         </Link>
 
         <header className="mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-ai-gradient">Privacy Policy</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-ink">Privacy Policy</h1>
           <p className="text-foreground/50 text-lg">Last updated: April 29, 2026</p>
         </header>
 

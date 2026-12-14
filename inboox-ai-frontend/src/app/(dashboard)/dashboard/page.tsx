@@ -9,29 +9,30 @@ import {
   Sparkles,
   MessageSquareQuote,
   Zap,
-  Check
+  Check,
+  Briefcase,
+  Smile,
+  Rocket,
+  Scissors
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import api from "@/lib/api";
+import { isAxiosError } from "axios";
 import { useSearchParams } from "next/navigation";
 
 const tones = [
-  { id: "professional", label: "Professional", icon: "💼" },
-  { id: "friendly", label: "Friendly", icon: "😊" },
-  { id: "urgent", label: "Urgent", icon: "🚀" },
-  { id: "concise", label: "Concise", icon: "✂️" },
+  { id: "professional", label: "Professional", icon: Briefcase },
+  { id: "friendly", label: "Friendly", icon: Smile },
+  { id: "urgent", label: "Urgent", icon: Rocket },
+  { id: "concise", label: "Concise", icon: Scissors },
 ];
-
-// Define some sample template content for quick lookup if needed
-const templateContents: Record<string, string> = {
-  "1": "Hi [Stakeholder Name],\n\nI wanted to provide a quick update on Project [Project Name]. We have successfully completed [Milestone] and are currently on track for [Next Deadline].\n\nKey achievements this week:\n- [Item 1]\n- [Item 2]\n\nPlease let me know if you have any questions.\n\nBest regards,\n[Your Name]",
-  "2": "Hi [Name],\n\nI'd like to schedule a brief meeting to discuss [Topic]. Would you have 15-20 minutes available sometime this week?\n\nI'm free during these times:\n- [Time 1]\n- [Time 2]\n\nLooking forward to connecting.\n\nBest,\n[Your Name]",
-  "3": "Hi [Name],\n\nGreat speaking with you earlier today! As discussed, here are the key takeaways from our call:\n\n1. [Point 1]\n2. [Point 2]\n\nNext steps:\n- [Action Item 1]\n- [Action Item 2]\n\nI'll follow up again by [Date].\n\nCheers,\n[Your Name]",
-};
 
 function DashboardContent() {
   const searchParams = useSearchParams();
-  const [inputEmail, setInputEmail] = useState("");
+  // useSearchParams keeps this component out of the server render, so sessionStorage is always there
+  const [inputEmail, setInputEmail] = useState(() =>
+    (searchParams.get("templateId") && sessionStorage.getItem("inboox.templateContent")) || ""
+  );
   const [selectedTone, setSelectedTone] = useState("professional");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedReply, setGeneratedReply] = useState("");
@@ -41,14 +42,14 @@ function DashboardContent() {
   const [isSent, setIsSent] = useState(false);
 
   useEffect(() => {
-    const templateId = searchParams.get("templateId");
-    if (templateId && templateContents[templateId]) {
-      setInputEmail(templateContents[templateId]);
-    }
-  }, [searchParams]);
+    api.get("/users/me").then((res) => {
+      const preferred = String(res.data.defaultTone ?? "").toLowerCase();
+      if (tones.some((t) => t.id === preferred)) setSelectedTone(preferred);
+    }).catch(() => {});
+  }, []);
 
   const handleGenerate = async () => {
-    if (!inputEmail) return;
+    if (!inputEmail.trim()) return;
 
     setIsGenerating(true);
     setGeneratedReply("");
@@ -61,27 +62,29 @@ function DashboardContent() {
         tone: selectedTone
       });
       setGeneratedReply(response.data);
-    } catch (err: any) {
-      setError("Failed to generate reply. Please ensure the backend is running and you are logged in.");
-      console.error(err);
+    } catch (err) {
+      setError((isAxiosError(err) && err.response?.data?.message) || "Couldn't generate a reply right now. Please try again in a moment.");
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(generatedReply);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(generatedReply);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      setError("Couldn't copy. Select the text and copy it yourself.");
+    }
   };
 
   const handleSendDraft = () => {
     if (!generatedReply) return;
 
-    // Copy to clipboard
-    navigator.clipboard.writeText(generatedReply);
+    navigator.clipboard.writeText(generatedReply).catch(() => {});
 
-    // Open default email client with the content
+    // Hands the reply to the user's own email app; nothing is sent from here
     const mailtoUrl = `mailto:?body=${encodeURIComponent(generatedReply)}`;
     window.location.href = mailtoUrl;
 
@@ -96,8 +99,8 @@ function DashboardContent() {
   return (
     <div className="max-w-5xl mx-auto">
       <div className="mb-10">
-        <h1 className="text-3xl font-bold mb-2">Effortless Mastery</h1>
-        <p className="text-foreground/50">Drafting your perfect professional response in seconds.</p>
+        <h1 className="text-3xl font-bold mb-2">Draft a reply</h1>
+        <p className="text-foreground/50">Paste an email, pick a tone, and get a reply you can edit and send.</p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
@@ -111,26 +114,29 @@ function DashboardContent() {
             <textarea
               value={inputEmail}
               onChange={(e) => setInputEmail(e.target.value)}
-              placeholder="Paste the email you want to respond to here..."
-              className="w-full h-64 bg-surface-light border border-border rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-none font-sans text-sm leading-relaxed"
+              aria-label="Incoming email"
+              maxLength={10000}
+              placeholder="Paste the email you want to respond to here…"
+              className="w-full h-64 bg-surface-light border border-border rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors resize-none font-sans text-sm leading-relaxed"
             />
           </div>
 
           <div className="bg-surface border border-border p-6 rounded-2xl">
-            <h3 className="font-bold mb-4 text-sm uppercase tracking-wider text-foreground/40">Select Tone</h3>
+            <h3 className="font-bold mb-4 text-sm text-foreground/40">Select Tone</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {tones.map((tone) => (
                 <button
                   key={tone.id}
                   onClick={() => setSelectedTone(tone.id)}
+                  aria-pressed={selectedTone === tone.id}
                   className={cn(
-                    "flex flex-col items-center justify-center p-3 rounded-xl border transition-all",
+                    "flex flex-col items-center justify-center p-3 rounded-xl border transition-colors",
                     selectedTone === tone.id
-                      ? "bg-primary/10 border-primary text-primary shadow-lg shadow-primary/10"
+                      ? "bg-primary/10 border-primary text-primary"
                       : "bg-surface-light border-border text-foreground/60 hover:border-primary/50"
                   )}
                 >
-                  <span className="text-2xl mb-1">{tone.icon}</span>
+                  <tone.icon className="w-5 h-5 mb-1" aria-hidden="true" />
                   <span className="text-xs font-bold">{tone.label}</span>
                 </button>
               ))}
@@ -139,13 +145,13 @@ function DashboardContent() {
 
           <button
             onClick={handleGenerate}
-            disabled={!inputEmail || isGenerating}
-            className="w-full bg-ai-gradient text-white py-4 rounded-xl font-bold shadow-xl shadow-primary/20 flex items-center justify-center space-x-3 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:scale-100"
+            disabled={!inputEmail.trim() || isGenerating}
+            className="w-full bg-primary text-accent-ink py-4 rounded-xl font-bold flex items-center justify-center space-x-3 transition-colors disabled:opacity-50"
           >
             {isGenerating ? (
               <>
                 <RefreshCw className="w-5 h-5 animate-spin" />
-                <span>Generating Reply...</span>
+                <span>Generating Reply…</span>
               </>
             ) : (
               <>
@@ -156,7 +162,7 @@ function DashboardContent() {
           </button>
 
           {error && (
-            <p className="text-red-500 text-sm text-center">{error}</p>
+            <p role="alert" className="text-error text-sm text-center">{error}</p>
           )}
         </div>
 
@@ -175,14 +181,14 @@ function DashboardContent() {
                 </div>
                 <h3 className="font-bold text-lg mb-2">Ready when you are</h3>
                 <p className="text-foreground/40 text-sm max-w-xs">
-                  Configure the tone and hit generate to see the magic happen.
+                  Pick a tone and generate. Your reply appears here, ready to edit.
                 </p>
               </motion.div>
             ) : (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-surface border border-primary/30 h-full rounded-2xl p-6 shadow-2xl shadow-primary/5 relative overflow-hidden"
+                className="bg-surface border border-primary/30 h-full rounded-2xl p-6 relative overflow-hidden"
               >
                 <div className="flex items-center justify-between mb-6 border-b border-border pb-4">
                   <div className="flex items-center space-x-2 text-primary">
@@ -194,13 +200,16 @@ function DashboardContent() {
                       onClick={handleCopy}
                       className="p-2 rounded-lg bg-surface-light hover:bg-border transition-colors text-foreground/60"
                       title="Copy to clipboard"
+                      aria-label="Copy to clipboard"
                     >
-                      {isCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                      {isCopied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={handleGenerate}
                       className="p-2 rounded-lg bg-surface-light hover:bg-border transition-colors text-foreground/60"
                       title="Regenerate"
+                      aria-label="Regenerate"
+                      disabled={isGenerating}
                     >
                       <RefreshCw className="w-4 h-4" />
                     </button>
@@ -219,8 +228,9 @@ function DashboardContent() {
                     <textarea
                       value={generatedReply}
                       onChange={(e) => setGeneratedReply(e.target.value)}
+                      aria-label="Generated reply"
                       className="w-full h-full min-h-[350px] bg-transparent border-none focus:outline-none text-foreground/90 font-sans leading-relaxed resize-none text-sm"
-                      placeholder="AI will generate your reply here..."
+                      placeholder="AI will generate your reply here…"
                     />
                   )}
                 </div>
@@ -230,19 +240,19 @@ function DashboardContent() {
                     <button
                       onClick={handleSendDraft}
                       className={cn(
-                        "px-6 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 transition-all cursor-pointer",
-                        isSent ? "bg-green-500 text-white" : "bg-primary text-white hover:bg-primary/90"
+                        "px-6 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 transition-colors cursor-pointer",
+                        isSent ? "bg-success text-accent-ink" : "bg-primary text-accent-ink hover:bg-accent-hi"
                       )}
                     >
                       {isSent ? (
                         <>
                           <Check className="w-4 h-4" />
-                          <span>Draft Sent!</span>
+                          <span>Opened in email app</span>
                         </>
                       ) : (
                         <>
                           <Send className="w-4 h-4" />
-                          <span>Send Draft</span>
+                          <span>Open in email app</span>
                         </>
                       )}
                     </button>
@@ -260,7 +270,7 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div>Loading Dashboard...</div>}>
+    <Suspense fallback={<div>Loading Dashboard…</div>}>
       <DashboardContent />
     </Suspense>
   );

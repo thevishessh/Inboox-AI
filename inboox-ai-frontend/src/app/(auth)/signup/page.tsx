@@ -5,7 +5,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
-import { Mail, Lock, User, ArrowRight, Globe, Check } from "lucide-react";
+import { isAxiosError } from "axios";
+import { Mail, Lock, User, ArrowRight } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -23,10 +24,12 @@ export default function SignupPage() {
     setLoading(true);
     setError("");
     try {
-      await api.post("/auth/register", formData);
-      router.push("/login");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Registration failed. Please try again.");
+      const response = await api.post("/auth/register", formData);
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("user", JSON.stringify(response.data));
+      router.push("/dashboard");
+    } catch (err) {
+      setError((isAxiosError(err) && err.response?.data?.message) || "Registration failed. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -38,10 +41,6 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/10 blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full"></div>
-      </div>
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -49,15 +48,15 @@ export default function SignupPage() {
         className="w-full max-w-xl bg-surface border border-border p-8 rounded-3xl shadow-2xl relative z-10"
       >
         <div className="text-center mb-10">
-          <Link href="/" className="text-3xl font-bold text-ai-gradient mb-4 inline-block">
+          <Link href="/" className="text-3xl font-bold text-ink mb-4 inline-block">
             Inboox AI
           </Link>
           <h2 className="text-2xl font-bold">Create Your Account</h2>
-          <p className="text-foreground/50 mt-2">Start your journey to effortless inbox mastery</p>
+          <p className="text-foreground/50 mt-2">Start drafting replies in the tone you choose.</p>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 text-red-500 rounded-xl text-sm text-center">
+          <div className="mb-6 p-4 bg-error/10 border border-error/20 text-error rounded-xl text-sm text-center">
             {error}
           </div>
         )}
@@ -65,29 +64,33 @@ export default function SignupPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-2 text-foreground/70">First Name</label>
+              <label htmlFor="signup-first-name" className="block text-sm font-medium mb-2 text-foreground/70">First Name</label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/30" />
-                <input
+                <input id="signup-first-name"
                   type="text"
                   name="firstName"
+                  autoComplete="given-name"
+                  maxLength={60}
                   value={formData.firstName}
                   onChange={handleChange}
-                  className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                  className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
                   required
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2 text-foreground/70">Last Name</label>
+              <label htmlFor="signup-last-name" className="block text-sm font-medium mb-2 text-foreground/70">Last Name</label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/30" />
-                <input
+                <input id="signup-last-name"
                   type="text"
                   name="lastName"
+                  autoComplete="family-name"
+                  maxLength={60}
                   value={formData.lastName}
                   onChange={handleChange}
-                  className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                  className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
                   required
                 />
               </div>
@@ -95,52 +98,58 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2 text-foreground/70">Email Address</label>
+            <label htmlFor="signup-email-address" className="block text-sm font-medium mb-2 text-foreground/70">Email Address</label>
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/30" />
-              <input
+              <input id="signup-email-address"
                 type="email"
                 name="email"
+                autoComplete="email"
+                maxLength={254}
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2 text-foreground/70">Password</label>
+            <label htmlFor="signup-password" className="block text-sm font-medium mb-2 text-foreground/70">Password</label>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/30" />
-              <input
+              <input id="signup-password"
                 type="password"
                 name="password"
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={128}
+                aria-describedby="signup-password-hint"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                className="w-full bg-surface-light border border-border rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
                 required
               />
             </div>
-            <p className="text-xs text-foreground/40 mt-2">Must be at least 8 characters long</p>
+            <p id="signup-password-hint" className="text-xs text-foreground/50 mt-2">At least 8 characters</p>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-start space-x-2 text-sm text-foreground/60">
-              <div className="mt-0.5 w-4 h-4 rounded bg-primary/20 flex items-center justify-center">
-                <Check className="w-3 h-3 text-primary" />
-              </div>
-              <p>I agree to the Terms of Service and Privacy Policy</p>
-            </div>
+            <label className="flex items-start gap-2 text-sm text-foreground/60 cursor-pointer">
+              <input type="checkbox" required className="mt-0.5 w-4 h-4 accent-primary shrink-0" />
+              <span>
+                I agree to the <Link href="/terms" target="_blank" className="text-primary hover:underline">Terms of Service</Link> and <Link href="/privacy" target="_blank" className="text-primary hover:underline">Privacy Policy</Link>
+              </span>
+            </label>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-ai-gradient text-white py-4 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center space-x-2 group shadow-lg shadow-primary/20 disabled:opacity-50"
+            className="w-full bg-primary text-accent-ink py-4 rounded-xl font-bold hover:opacity-90 transition-colors flex items-center justify-center space-x-2 group disabled:opacity-50"
           >
-            <span>{loading ? "Creating Account..." : "Create Account"}</span>
-            {!loading && <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}
+            <span>{loading ? "Creating Account…" : "Create Account"}</span>
+            {!loading && <ArrowRight className="w-5 h-5 transition-transform" />}
           </button>
         </form>
 

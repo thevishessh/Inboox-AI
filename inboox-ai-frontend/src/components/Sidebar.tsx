@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import api from "@/lib/api";
 import { 
   LayoutDashboard, 
   History, 
@@ -23,6 +25,11 @@ const menuItems = [
 
 export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
+  const [plan, setPlan] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.get("/users/me").then((res) => setPlan(res.data.currentPlan)).catch(() => {});
+  }, []);
 
   return (
     <aside className="w-64 border-r border-border h-screen flex flex-col bg-surface fixed left-0 top-0 z-50 lg:z-40">
@@ -30,7 +37,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
         <Link 
           href="/" 
           onClick={onClose}
-          className="text-2xl font-bold text-ai-gradient flex items-center space-x-2"
+          className="text-2xl font-bold text-ink flex items-center space-x-2"
         >
           <Sparkles className="w-6 h-6 text-primary" />
           <span>Inboox AI</span>
@@ -46,7 +53,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               href={item.href}
               onClick={onClose}
               className={cn(
-                "flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group",
+                "flex items-center space-x-3 px-4 py-3 rounded-xl transition-colors group",
                 isActive 
                   ? "bg-primary/10 text-primary border border-primary/20" 
                   : "text-foreground/60 hover:bg-surface-light hover:text-foreground"
@@ -62,10 +69,9 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
 
       <div className="p-4 border-t border-border">
         <div className="bg-surface-light p-4 rounded-xl mb-4">
-          <div className="text-xs text-foreground/40 uppercase tracking-wider mb-2">Current Plan</div>
+          <div className="text-xs text-foreground/40 mb-2">Current Plan</div>
           <div className="font-bold flex items-center justify-between">
-            <span>Pro Plan</span>
-            <span className="bg-primary/20 text-primary text-[10px] px-2 py-0.5 rounded-full">Active</span>
+            <span>{plan ?? "…"}</span>
           </div>
         </div>
         <button 
@@ -74,7 +80,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
             localStorage.removeItem("user");
             window.location.href = "/login";
           }}
-          className="flex items-center space-x-3 px-4 py-3 rounded-xl w-full text-foreground/60 hover:bg-red-500/10 hover:text-red-500 transition-all"
+          className="flex items-center space-x-3 px-4 py-3 rounded-xl w-full text-foreground/60 hover:bg-error/10 hover:text-error transition-colors"
         >
           <LogOut className="w-5 h-5" />
           <span className="font-medium">Log Out</span>

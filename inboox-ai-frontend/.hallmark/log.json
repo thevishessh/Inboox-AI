@@ -1,0 +1,33 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Split Studio",
+  "theme": "dusk",
+  "axes": "dark/grotesk-sans/cool",
+  "hero": "Settled",
+  "nav": "floating pill",
+  "footer": "letter close",
+  "imagery": "one library photograph, the product built",
+  "photos": [
+   "commons:Vallee-brouillard.jpg"
+  ],
+  "entry": "hero",
+  "fingerprint": "settled/rows/steps/plans/band/letter",
+  "sections": [
+   "hero",
+   "rows",
+   "steps",
+   "plans",
+   "band",
+   "footer"
+  ],
+  "signature": "the incoming email and its drafted reply in smoked glass over the fog",
+  "waived": [
+   "84"
+  ],
+  "prompt": "an AI tool that drafts email replies in a chosen tone for busy professionals",
+  "date": "2026-12-14"
+ }
+]

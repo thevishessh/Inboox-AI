@@ -21,6 +21,8 @@ public class EmailDraft {
     
     private LocalDateTime createdAt;
     
+    private String originalEmail;
+
     @DBRef
     @JsonIgnore
     private User user;
@@ -67,6 +69,8 @@ public class EmailDraft {
     public void setRecipient(String recipient) { this.recipient = recipient; }
     public String getSubject() { return subject; }
     public void setSubject(String subject) { this.subject = subject; }
+    public String getOriginalEmail() { return originalEmail; }
+    public void setOriginalEmail(String originalEmail) { this.originalEmail = originalEmail; }
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
     public String getTone() { return tone; }

@@ -32,7 +32,9 @@ public class AuthController {
         try {
             return ResponseEntity.ok(service.authenticate(request));
         } catch (Exception e) {
-            return ResponseEntity.status(401).body(Map.of("message", "Invalid credentials or database connection failed: " + e.getMessage()));
+            // Log the cause server-side; the client only learns that the login failed
+            System.err.println("Login failed: " + e.getMessage());
+            return ResponseEntity.status(401).body(Map.of("message", "Invalid email or password."));
         }
     }
 
