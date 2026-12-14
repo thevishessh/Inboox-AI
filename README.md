@@ -39,7 +39,7 @@
 ## 📁 Project Structure
 
 ```
-InbooxAi/
+Inboox-AI/
 ├── inboox-ai-backend/               ← Spring Boot backend
 │   ├── src/main/java/com/inbooxai/
 │   │   ├── controller/             ← REST API endpoints
@@ -115,7 +115,7 @@ Make sure you have these installed:
 
 ```bash
 git clone https://github.com/thevishessh/Inboox-AI.git
-cd InbooxAi
+cd Inboox-AI
 ```
 
 ### Step 2 — Set Backend Environment Variables
