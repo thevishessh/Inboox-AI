@@ -60,7 +60,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception e) {
-            // Log error in a real production app
+            // an expired or forged token just leaves the request unauthenticated; the endpoint then answers 403
+            logger.debug("Rejected JWT: " + e.getMessage());
         }
         
         filterChain.doFilter(request, response);

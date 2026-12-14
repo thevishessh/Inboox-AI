@@ -14,7 +14,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -82,7 +81,7 @@ class SecurityFixesTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(u, null, u.getAuthorities()));
 
-        var res = new UserController().upgradePlan(Map.of("plan", "Enterprise"));
+        var res = new UserController().upgradePlan();
 
         assertEquals(501, res.getStatusCode().value());
         assertEquals("Free Starter", u.getCurrentPlan());

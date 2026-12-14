@@ -103,7 +103,7 @@ public class UserController {
     }
 
     @PostMapping("/billing/upgrade")
-    public ResponseEntity<?> upgradePlan(@RequestBody Map<String, String> planRequest) {
+    public ResponseEntity<?> upgradePlan() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof User)) {
             return ResponseEntity.status(401).build();

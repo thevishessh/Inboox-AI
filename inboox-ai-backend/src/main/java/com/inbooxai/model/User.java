@@ -10,11 +10,14 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 
 @Document(collection = "users")
 public class User implements UserDetails {
+
+    private static final long serialVersionUID = 1L;
     @Id
     private String id;
     
@@ -43,7 +46,9 @@ public class User implements UserDetails {
 
     private String creditsPeriod; // yyyy-MM the usedCredits count belongs to
 
-    public static class UserSettings {
+    public static class UserSettings implements Serializable {
+        private static final long serialVersionUID = 1L;
+
         private boolean activity;
         private boolean weeklyUsage;
         private boolean writingTips;

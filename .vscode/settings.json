@@ -1,4 +1,8 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "java.compile.nullAnalysis.mode": "automatic"
+    // "automatic" turned on Eclipse's null-annotation analysis against Spring's @NonNullApi,
+    // which flags every plain value passed into Spring as "Null type safety"; javac reports none of them
+    "java.compile.nullAnalysis.mode": "disabled",
+    // Tailwind 4's @theme and friends are valid; VS Code's plain CSS checker does not know them
+    "css.lint.unknownAtRules": "ignore"
 }

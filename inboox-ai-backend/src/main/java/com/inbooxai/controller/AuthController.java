@@ -1,7 +1,6 @@
 package com.inbooxai.controller;
 
 import com.inbooxai.dto.AuthRequest;
-import com.inbooxai.dto.AuthResponse;
 import com.inbooxai.service.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

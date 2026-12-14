@@ -1,5 +1,6 @@
 package com.inbooxai.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.inbooxai.dto.GenerationRequest;
 import com.inbooxai.model.EmailDraft;
 import com.inbooxai.model.User;
@@ -109,19 +110,14 @@ public class EmailDraftService {
                 "temperature", 0.7
             );
 
-            Map<String, Object> response = restClient.post()
+            JsonNode response = restClient.post()
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
-                    .body(Map.class);
+                    .body(JsonNode.class);
 
-            if (response == null || !response.containsKey("choices")) {
-                throw new RuntimeException("Empty or invalid response from Groq API");
-            }
-
-            List<Map<String, Object>> choices = (List<Map<String, Object>>) response.get("choices");
-            Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
-            reply = (String) message.get("content");
+            // path() never throws on a missing field, so a malformed response lands in the blank check below
+            reply = response == null ? null : response.path("choices").path(0).path("message").path("content").asText(null);
             if (reply == null || reply.isBlank()) {
                 throw new RuntimeException("Groq returned an empty reply");
             }
